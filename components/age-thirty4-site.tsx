@@ -31,6 +31,32 @@ const leaders = [
 const schoolNames = ['Mt Hargreaves SSS', 'Jojo SSS', 'Ludidi SSS', 'Rode SSS', 'Harding Secondary', 'Sidinane SSS']
 const clientNames = ['Luloyiso Funeral Services', 'Loyiso Funerals', 'Tlotliso Divisions', 'Trio Bakery']
 
+const REVEAL_SELECTORS = [
+  '.section-pad > .container > .eyebrow',
+  '.section-pad > .container > .section-intro > *',
+  '.belief-row > *',
+  '.services-layout > *',
+  '.solution-explorer > *',
+  '.slate-heading > div',
+  '.slate-copy > p:first-child',
+  '.slate-copy > .mode-switch',
+  '.slate-copy > .development-note',
+  '.learning-flow',
+  '.slate-features article',
+  '.proof-columns > div',
+  '.proof-footnote',
+  '.plan-card',
+  '.no-prices',
+  '.story-grid > div:first-child > *',
+  '.timeline-item',
+  '.process-grid article',
+  '.leader-card',
+  '.faq-grid > div:first-child > *',
+  '.faq-list details',
+  '.contact-grid > div:first-child > *',
+  '.form-wrap',
+].join(', ')
+
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return <p className="eyebrow"><span className="eyebrow-dot" />{children}</p>
 }
@@ -51,13 +77,15 @@ function SolutionExplorer() {
         })}
       </div>
       <div className="solution-detail" aria-live="polite">
-        <p className="eyebrow">{pack[selected].category} <span className="status-pill">{pack[selected].status}</span></p>
-        <h3>{pack[selected].name}</h3>
-        <p>{pack[selected].text}</p>
+        <div className="solution-copy" key={selected}>
+          <p className="eyebrow">{pack[selected].category} <span className="status-pill">{pack[selected].status}</span></p>
+          <h3>{pack[selected].name}</h3>
+          <p>{pack[selected].text}</p>
+        </div>
         <div className="solution-controls" role="group" aria-label="Choose a solution">
           {pack.map((item, index) => <button key={item.id} className={selected === index ? 'active' : ''} onClick={() => setSelected(index)} aria-pressed={selected === index}>{item.category}</button>)}
         </div>
-        <p className="interaction-hint"><span aria-hidden="true">↗</span> Select a node to explore the connected work.</p>
+        <p className="interaction-hint"><span aria-hidden="true">{'↗\uFE0E'}</span> Select a node to explore the connected work.</p>
       </div>
     </div>
   )
@@ -84,14 +112,49 @@ export default function AgeThirty4Site() {
   const [activeService, setActiveService] = useState(0)
   const [slateMode, setSlateMode] = useState(0)
   useEffect(() => {
+    const root = document.documentElement
+    const bar = document.querySelector<HTMLElement>('.scroll-progress')
+    let frame = 0
     const updateProgress = () => {
-      const root = document.documentElement
+      frame = 0
       const distance = Math.max(1, root.scrollHeight - window.innerHeight)
-      document.querySelector<HTMLElement>('.scroll-progress')?.style.setProperty('transform', `scaleX(${window.scrollY / distance})`)
+      bar?.style.setProperty('transform', `scaleX(${Math.min(1, Math.max(0, window.scrollY / distance))})`)
     }
-    window.addEventListener('scroll', updateProgress, { passive: true })
+    const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(updateProgress) }
+    window.addEventListener('scroll', requestUpdate, { passive: true })
+    window.addEventListener('resize', requestUpdate)
     updateProgress()
-    return () => window.removeEventListener('scroll', updateProgress)
+    return () => {
+      window.removeEventListener('scroll', requestUpdate)
+      window.removeEventListener('resize', requestUpdate)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTORS))
+    const indexByParent = new Map<Element, number>()
+    targets.forEach((element) => {
+      const parent = element.parentElement ?? document.body
+      const index = indexByParent.get(parent) ?? 0
+      indexByParent.set(parent, index + 1)
+      element.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 70}ms`)
+      element.classList.add('reveal')
+    })
+    document.documentElement.classList.add('reveal-ready')
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        observer.unobserve(entry.target)
+      })
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+    targets.forEach((element) => observer.observe(element))
+    return () => {
+      observer.disconnect()
+      document.documentElement.classList.remove('reveal-ready')
+      targets.forEach((element) => element.classList.remove('reveal', 'is-visible'))
+    }
   }, [])
   const nav = [['What we build', '#services'], ['Solution pack', '#pack'], ['Slate', '#slate'], ['Our story', '#story'], ['Contact', '#contact']]
   const slateSteps = slateMode === 0
@@ -127,15 +190,15 @@ export default function AgeThirty4Site() {
 
     <section id="services" className="section-pad services-section"><div className="container"><div className="section-intro"><div><Eyebrow>What we build</Eyebrow><h2>Software first.<br /><span>Built around you.</span></h2></div><p>Websites are one way we put technology to work. We also build systems, apps and dashboards shaped around your organisation.</p></div>
       <div className="services-layout"><div className="service-list" role="tablist" aria-label="Services">{services.map(([title], index) => <button key={title} role="tab" aria-selected={activeService === index} className={activeService === index ? 'service-tab active' : 'service-tab'} onClick={() => setActiveService(index)}><span>0{index + 1}</span>{title}<ArrowUpRight size={18} /></button>)}</div>
-        <article className="service-detail" role="tabpanel"><p className="eyebrow">{String(activeService + 1).padStart(2, '0')} / SERVICES</p><h3>{services[activeService][0]}</h3><p>{services[activeService][1]}</p><div className="capability-line">{services[activeService][2].split(' · ').map((feature) => <span key={feature}>{feature}</span>)}</div><a className="text-link" href="#contact">Discuss this with us <ArrowRight size={16} /></a></article></div>
+        <article className="service-detail" role="tabpanel"><div className="service-copy" key={activeService}><p className="eyebrow">{String(activeService + 1).padStart(2, '0')} / SERVICES</p><h3>{services[activeService][0]}</h3><p>{services[activeService][1]}</p><div className="capability-line">{services[activeService][2].split(' · ').map((feature, index) => <span key={feature} style={{ '--i': index } as React.CSSProperties}>{feature}</span>)}</div><a className="text-link" href="#contact">Discuss this with us <ArrowRight size={16} /></a></div></article></div>
     </div></section>
 
     <section id="pack" className="section-pad pack-section section-dark"><div className="container"><div className="section-intro"><div><Eyebrow>Connected by design</Eyebrow><h2>One core.<br /><span>Seven ways forward.</span></h2></div><p>Our solution pack brings together practical tools for learning, movement, trade, governance, connection, building, and a stronger digital presence.</p></div><SolutionExplorer /></div></section>
 
     <section id="slate" className="section-pad slate-section"><div className="container"><div className="slate-heading"><div><Eyebrow>Our flagship learning product</Eyebrow><h2>Meet Slate<span className="period">.</span></h2><p>Schoolwork untangled.</p></div><a className="button button-outline" href="https://www.slate-alis.co.za" target="_blank" rel="noopener noreferrer">Visit Slate <ArrowUpRight size={17} /></a></div>
-      <div className="slate-body"><div className="slate-copy"><p>Slate is an AI-assisted learning system designed to give every learner their own path and give teachers a clearer view of the class.</p><div className="mode-switch" role="group" aria-label="Slate learning mode"><button className={slateMode === 0 ? 'active' : ''} onClick={() => setSlateMode(0)} aria-pressed={slateMode === 0}>Teacher-led</button><button className={slateMode === 1 ? 'active' : ''} onClick={() => setSlateMode(1)} aria-pressed={slateMode === 1}>No teacher</button></div><p className="mode-description">{slateMode === 0 ? 'The teacher sets and marks the work. Slate supports each learner afterwards, focusing on the gaps.' : 'When a post is vacant or a teacher is absent, Slate can deliver the curriculum at the pace of the class.'}</p><p className="development-note"><span /> Currently in free testing</p></div>
+      <div className="slate-body"><div className="slate-copy"><p>Slate is an AI-assisted learning system designed to give every learner their own path and give teachers a clearer view of the class.</p><div className="mode-switch" role="group" aria-label="Slate learning mode"><button className={slateMode === 0 ? 'active' : ''} onClick={() => setSlateMode(0)} aria-pressed={slateMode === 0}>Teacher-led</button><button className={slateMode === 1 ? 'active' : ''} onClick={() => setSlateMode(1)} aria-pressed={slateMode === 1}>No teacher</button></div><p className="mode-description swap-in" key={slateMode}>{slateMode === 0 ? 'The teacher sets and marks the work. Slate supports each learner afterwards, focusing on the gaps.' : 'When a post is vacant or a teacher is absent, Slate can deliver the curriculum at the pace of the class.'}</p><p className="development-note"><span /> Currently in free testing</p></div>
         <div className="learning-flow" aria-live="polite"><div className="flow-top"><span>HOW LEARNING MOVES</span><span>0{slateMode + 1} / 02</span></div>{slateSteps.map((step, index) => <div key={`${slateMode}-${step}`} className="flow-step"><span className="flow-number">0{index + 1}</span><span>{step}</span>{index === slateSteps.length - 1 && <Check size={16} />}</div>)}</div></div>
-      <div className="slate-features">{[['Questions with room to think', 'Learners work on individual versions of the same question.'], ['Marking and review', 'Learners can see what they got wrong and why.'], ['A next step for each learner', 'The dashboard surfaces weak areas and points to the next focus.']].map(([title, text]) => <article key={title}><span className="feature-mark">↗</span><h3>{title}</h3><p>{text}</p></article>)}</div>
+      <div className="slate-features">{[['Questions with room to think', 'Learners work on individual versions of the same question.'], ['Marking and review', 'Learners can see what they got wrong and why.'], ['A next step for each learner', 'The dashboard surfaces weak areas and points to the next focus.']].map(([title, text]) => <article key={title}><span className="feature-mark">{'↗\uFE0E'}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </div></section>
 
     <section id="proof" className="proof-section section-pad"><div className="container"><Eyebrow>On the ground</Eyebrow><div className="section-intro proof-intro"><h2>Made with schools.<br /><span>Used by organisations.</span></h2><p>Our work is rooted in the people and places we want technology to serve.</p></div><div className="proof-columns"><div><p className="proof-label">SCHOOLS</p><ul>{schoolNames.map((name) => <li key={name}>{name}<span>Website</span></li>)}</ul></div><div><p className="proof-label">CLIENTS</p><ul>{clientNames.map((name) => <li key={name}>{name}<span>Website</span></li>)}</ul></div></div><p className="proof-footnote">Examples of website work listed in the supplied company draft.</p></div></section>
