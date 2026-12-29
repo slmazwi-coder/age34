@@ -7,6 +7,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://agethirty4.co.za'),
   title: 'Age Thirty4 Technologies | We connect what’s been left out',
   description: 'Age Thirty4 Technologies builds custom software, websites and useful digital systems for communities and organisations across South Africa.',
   openGraph: {

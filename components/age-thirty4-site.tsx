@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Menu, X } from 'lucide-react'
 
 const pack = [
@@ -65,7 +65,7 @@ function SolutionExplorer() {
   const [selected, setSelected] = useState(0)
   return (
     <div className="solution-explorer">
-      <div className="orbit-stage" aria-label="Seven connected Age Thirty4 solutions, shown around a shared centre">
+      <div className="orbit-stage" role="group" aria-label="Seven connected Age Thirty4 solutions, shown around a shared centre">
         <div className="orbit orbit-outer" />
         <div className="orbit orbit-inner" />
         <div className="orbit-core"><Image src="/age-thirty4-logo.jpg" alt="Age Thirty4 Technologies logo" width={128} height={128} /></div>
@@ -111,6 +111,24 @@ export default function AgeThirty4Site() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeService, setActiveService] = useState(0)
   const [slateMode, setSlateMode] = useState(0)
+  const serviceTabsRef = useRef<Array<HTMLButtonElement | null>>([])
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
+  const handleServiceKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
+    let next: number | undefined
+    if (event.key in step) next = (index + step[event.key] + services.length) % services.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = services.length - 1
+    if (next === undefined) return
+    event.preventDefault()
+    setActiveService(next)
+    serviceTabsRef.current[next]?.focus()
+  }
   useEffect(() => {
     const root = document.documentElement
     const bar = document.querySelector<HTMLElement>('.scroll-progress')
@@ -189,8 +207,8 @@ export default function AgeThirty4Site() {
     <section id="belief" className="belief section-pad"><div className="container belief-row"><Eyebrow>Our point of view</Eyebrow><div><h2>Technology should reach <span>every community.</span></h2><p>Not just the places already served. We make digital tools that help organisations work better and open up new possibilities for the people they serve.</p></div></div></section>
 
     <section id="services" className="section-pad services-section"><div className="container"><div className="section-intro"><div><Eyebrow>What we build</Eyebrow><h2>Software first.<br /><span>Built around you.</span></h2></div><p>Websites are one way we put technology to work. We also build systems, apps and dashboards shaped around your organisation.</p></div>
-      <div className="services-layout"><div className="service-list" role="tablist" aria-label="Services">{services.map(([title], index) => <button key={title} role="tab" aria-selected={activeService === index} className={activeService === index ? 'service-tab active' : 'service-tab'} onClick={() => setActiveService(index)}><span>0{index + 1}</span>{title}<ArrowUpRight size={18} /></button>)}</div>
-        <article className="service-detail" role="tabpanel"><div className="service-copy" key={activeService}><p className="eyebrow">{String(activeService + 1).padStart(2, '0')} / SERVICES</p><h3>{services[activeService][0]}</h3><p>{services[activeService][1]}</p><div className="capability-line">{services[activeService][2].split(' · ').map((feature, index) => <span key={feature} style={{ '--i': index } as React.CSSProperties}>{feature}</span>)}</div><a className="text-link" href="#contact">Discuss this with us <ArrowRight size={16} /></a></div></article></div>
+      <div className="services-layout"><div className="service-list" role="tablist" aria-label="Services" aria-orientation="vertical">{services.map(([title], index) => <button key={title} ref={(node) => { serviceTabsRef.current[index] = node }} id={`service-tab-${index}`} type="button" role="tab" aria-selected={activeService === index} aria-controls="service-panel" tabIndex={activeService === index ? 0 : -1} onKeyDown={(event) => handleServiceKeyDown(event, index)} className={activeService === index ? 'service-tab active' : 'service-tab'} onClick={() => setActiveService(index)}><span>0{index + 1}</span>{title}<ArrowUpRight size={18} /></button>)}</div>
+        <article className="service-detail" role="tabpanel" id="service-panel" aria-labelledby={`service-tab-${activeService}`} tabIndex={0}><div className="service-copy" key={activeService}><p className="eyebrow">{String(activeService + 1).padStart(2, '0')} / SERVICES</p><h3>{services[activeService][0]}</h3><p>{services[activeService][1]}</p><div className="capability-line">{services[activeService][2].split(' · ').map((feature, index) => <span key={feature} style={{ '--i': index } as React.CSSProperties}>{feature}</span>)}</div><a className="text-link" href="#contact">Discuss this with us <ArrowRight size={16} /></a></div></article></div>
     </div></section>
 
     <section id="pack" className="section-pad pack-section section-dark"><div className="container"><div className="section-intro"><div><Eyebrow>Connected by design</Eyebrow><h2>One core.<br /><span>Seven ways forward.</span></h2></div><p>Our solution pack brings together practical tools for learning, movement, trade, governance, connection, building, and a stronger digital presence.</p></div><SolutionExplorer /></div></section>
@@ -201,7 +219,7 @@ export default function AgeThirty4Site() {
       <div className="slate-features">{[['Questions with room to think', 'Learners work on individual versions of the same question.'], ['Marking and review', 'Learners can see what they got wrong and why.'], ['A next step for each learner', 'The dashboard surfaces weak areas and points to the next focus.']].map(([title, text]) => <article key={title}><span className="feature-mark">{'↗\uFE0E'}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </div></section>
 
-    <section id="proof" className="proof-section section-pad"><div className="container"><Eyebrow>On the ground</Eyebrow><div className="section-intro proof-intro"><h2>Made with schools.<br /><span>Used by organisations.</span></h2><p>Our work is rooted in the people and places we want technology to serve.</p></div><div className="proof-columns"><div><p className="proof-label">SCHOOLS</p><ul>{schoolNames.map((name) => <li key={name}>{name}<span>Website</span></li>)}</ul></div><div><p className="proof-label">CLIENTS</p><ul>{clientNames.map((name) => <li key={name}>{name}<span>Website</span></li>)}</ul></div></div><p className="proof-footnote">Examples of website work listed in the supplied company draft.</p></div></section>
+    <section id="proof" className="proof-section section-pad"><div className="container"><Eyebrow>On the ground</Eyebrow><div className="section-intro proof-intro"><h2>Made with schools.<br /><span>Used by organisations.</span></h2><p>Our work is rooted in the people and places we want technology to serve.</p></div><div className="proof-columns"><div><p className="proof-label">SCHOOLS</p><ul>{schoolNames.map((name) => <li key={name}>{name}<span>Website</span></li>)}</ul></div><div><p className="proof-label">CLIENTS</p><ul>{clientNames.map((name) => <li key={name}>{name}<span>Website</span></li>)}</ul></div></div><p className="proof-footnote">A selection of the schools and organisations we have built websites for.</p></div></section>
 
     <section id="plans" className="section-pad plans-section"><div className="container"><div className="section-intro"><div><Eyebrow>Website plans</Eyebrow><h2>A starting point.<br /><span>Not a price list.</span></h2></div><p>Every organisation has different needs. Choose a direction to start the conversation — we’ll scope the work with you and provide a quote.</p></div><div className="plan-grid">{[
       ['Foundation', 'A clean, fast presence.', ['Up to 5 pages', 'Mobile friendly', 'Contact form', 'Hosting setup'], 'Business website'],
@@ -221,7 +239,7 @@ export default function AgeThirty4Site() {
       ['What is Slate, and can I use it?', 'Slate is our AI-assisted learning system. It is in a free testing period. Visit slate-alis.co.za to learn more.'],
       ['Which products are still in development?', 'Somatekisi, ITMS and our rural connectivity solution are in development. Age Thirty4 Labs is a future division.'],
       ['Where are you based?', 'We started in Brakpan and are based in Matatiele, Eastern Cape.'],
-      ['How do I get a quote?', 'Use the enquiry form below or choose a website plan as a starting point. We’ll come back with a plan for your organisation.'],
+      ['How do I get a quote?', 'Email info@agethirty4.co.za or choose a website plan as a starting point. We’ll come back with a plan for your organisation.'],
     ].map(([question, answer]) => <details key={question}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}</div></div></section>
 
     <section id="contact" className="contact-section section-pad section-dark"><div className="container contact-grid"><div><Eyebrow>Let’s talk</Eyebrow><h2>Start with<br /><span>what matters.</span></h2><p>Tell us where you want to go. We’ll get back to you with a practical next step.</p><div className="contact-address"><p>AGE THIRTY4 TECHNOLOGIES (PTY) LTD</p><address>Caba Location, Magadla A/A<br />Matatiele 4730<br />Eastern Cape, South Africa</address><a href="mailto:info@agethirty4.co.za">info@agethirty4.co.za <ArrowUpRight size={14} /></a></div><p className="email-note">The enquiry form is inactive because persistent storage has not been connected. Contact us directly by email. Owner email notifications are not enabled until the sender domain is verified.</p></div><div className="form-wrap"><EnquiryForm /></div></div></section>
