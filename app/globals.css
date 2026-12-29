@@ -70,7 +70,7 @@ h2 span, .hero h1 em { color: var(--gold); font-style: normal; }
 .button-outline:hover { background: var(--ink); color: var(--paper); }
 :focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 4px; }
 
-.site-header { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; width: min(1380px, calc(100% - 64px)); height: 88px; margin-inline: auto; padding: 0; left: 50%; transform: translateX(-50%); color: var(--paper); animation: header-drop .85s cubic-bezier(.22,1,.36,1) both; }
+.site-header { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; width: min(1380px, calc(100% - 64px)); height: 88px; margin-inline: auto; padding: 0; left: 50%; transform: translateX(-50%); color: var(--paper); animation: header-drop .55s cubic-bezier(.22,1,.36,1) both; }
 @keyframes header-drop { from { opacity: 0; transform: translate(-50%, -18px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--paper); font-size: 13px; font-weight: 700; letter-spacing: .06em; line-height: 1.05; }
 .brand img { width: 42px; height: 42px; border: 1px solid #5d5d57; border-radius: 50%; object-fit: cover; }
@@ -86,12 +86,12 @@ h2 span, .hero h1 em { color: var(--gold); font-style: normal; }
 
 .hero { position: relative; display: flex; min-height: 710px; min-height: 100svh; align-items: center; overflow: hidden; padding: 132px max(32px, calc((100vw - 1180px) / 2)) 100px; }
 .hero-copy { position: relative; z-index: 2; width: min(640px, 58%); }
-.hero .eyebrow, .hero h1, .hero-deck, .hero-actions, .hero-location { animation: rise-in .95s cubic-bezier(.22,1,.36,1) both; }
-.hero .eyebrow { margin-bottom: 25px; animation-delay: .08s; }
-.hero h1 { animation-delay: .16s; }
-.hero-deck { animation-delay: .3s; }
-.hero-actions { animation-delay: .42s; }
-.hero-location { animation-delay: .56s; }
+.hero .eyebrow, .hero h1, .hero-deck, .hero-actions, .hero-location { animation: rise-in .6s cubic-bezier(.22,1,.36,1) both; }
+.hero .eyebrow { margin-bottom: 25px; animation-delay: .03s; }
+.hero h1 { animation-delay: .07s; }
+.hero-deck { animation-delay: .14s; }
+.hero-actions { animation-delay: .2s; }
+.hero-location { animation-delay: .26s; }
 @keyframes rise-in { from { opacity: 0; translate: 0 30px; } to { opacity: 1; translate: 0 0; } }
 .hero h1 { max-width: 700px; margin: 0 0 24px; font-size: clamp(58px, 8.1vw, 110px); font-weight: 540; line-height: .92; letter-spacing: -.075em; }
 .hero-deck { max-width: 480px; margin-bottom: 32px; color: #c3c5bd; font-size: clamp(16px, 1.65vw, 19px); line-height: 1.65; }
@@ -100,7 +100,7 @@ h2 span, .hero h1 em { color: var(--gold); font-style: normal; }
 .hero-location span { width: 24px; height: 1px; background: #696b65; }
 .hero-art { position: absolute; top: 50%; right: max(4vw, calc((100vw - 1340px) / 2)); width: min(48vw, 610px); aspect-ratio: 1; transform: translateY(-45%); opacity: .93; }
 @media (min-width: 901px) {
-  .hero-art { animation: hero-art-in 1.2s cubic-bezier(.22,1,.36,1) both .1s; }
+  .hero-art { animation: hero-art-in .8s cubic-bezier(.22,1,.36,1) both .05s; }
   @keyframes hero-art-in { from { opacity: 0; transform: translateY(-42%) scale(.88); } to { opacity: .93; transform: translateY(-45%) scale(1); } }
 }
 .hero-grid { position: absolute; inset: 10%; border: 1px solid #ffffff12; border-radius: 50%; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(circle, #000 30%, transparent 76%); animation: grid-turn 90s linear infinite; }
