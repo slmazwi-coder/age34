@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Menu, MessageCircle, X } from 'lucide-react'
 
@@ -231,7 +232,8 @@ function EnquiryForm() {
       </select>
     </label>
     <label>Tell us a little more<textarea name="message" rows={4} maxLength={3000} placeholder="What would you like to make possible?" /></label>
-    <label className="consent"><input type="checkbox" name="consent" value="true" required /><span>I agree that Age Thirty4 may use these details to respond to my enquiry (POPIA).</span></label>
+    <label className="consent"><input type="checkbox" name="consent" value="true" required /><span>I consent to the use of these details to respond to my enquiry.</span></label>
+    <p className="legal-consent-links">Read the <Link href="/privacy">Privacy Notice</Link> and <Link href="/terms">Terms and Conditions</Link>.</p>
     <button className="button button-dark submit-button" disabled={status === 'sending'} type="submit">{status === 'sending' ? 'Opening email...' : 'Send enquiry'} <ArrowUpRight size={17} /></button>
     <p className="form-message" role="status">Submitting opens your email app with your enquiry ready to send.</p>
   </form>
@@ -421,7 +423,7 @@ export default function AgeThirty4Site() {
 
     <section id="contact" className="contact-section section-pad section-dark watermarked-section"><BrandWatermark side="right" /><div className="container contact-grid"><div><Eyebrow>Let’s talk</Eyebrow><h2>Start with<br /><span>what matters.</span></h2><p>Tell us where you want to go. We’ll get back to you with a practical next step.</p><div className="contact-address"><p>AGE THIRTY4 TECHNOLOGIES (PTY) LTD</p><address>Operating across<br />Brakpan · Matatiele · Kokstad<br />Emalahleni · Ku Gompo · Durban · Pietermaritzburg</address><a href="mailto:info@agethirty4.co.za">info@agethirty4.co.za <ArrowUpRight size={14} /></a></div><p className="email-note">Use the form to open a prepared email in your preferred email app. You remain in control of sending it.</p></div><div className="form-wrap"><EnquiryForm /></div></div></section>
 
-    <footer className="site-footer"><a className="footer-brand" href="#top">AGE THIRTY4 <span>TECHNOLOGIES</span></a><p>Useful systems. Connected communities.</p><a href="#top" aria-label="Back to top">Back to top ↑</a><small>© {new Date().getFullYear()} Age Thirty4 Technologies (Pty) Ltd · Reg. 2025/744461/07</small></footer>
+    <footer className="site-footer"><a className="footer-brand" href="#top">AGE THIRTY4 <span>TECHNOLOGIES</span></a><p>Useful systems. Connected communities.</p><a href="#top" aria-label="Back to top">Back to top ↑</a><nav className="footer-legal-links" aria-label="Legal"><Link href="/privacy">Privacy Notice</Link><Link href="/terms">Terms and Conditions</Link></nav><small>© {new Date().getFullYear()} Age Thirty4 Technologies (Pty) Ltd · Reg. 2025/744461/07</small></footer>
     <a className="whatsapp-float" href="https://wa.me/27718962674?text=Hello%20Age%20Thirty4%20Technologies%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener noreferrer" aria-label="Chat with Age Thirty4 Technologies on WhatsApp"><MessageCircle size={20} aria-hidden="true" /><span>WhatsApp</span></a>
   </main>
 }
