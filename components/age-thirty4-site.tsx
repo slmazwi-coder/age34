@@ -118,7 +118,7 @@ function PackageCard({ offer }: { offer: PackageOffer }) {
 }
 
 const leaders = [
-  { name: 'Someleze Mazwi', title: 'Managing Director', image: '/someleze-mazwi.png', alt: 'Someleze Mazwi wearing an Age Thirty4 Technologies polo' },
+  { name: 'Someleze Mazwi', title: 'Managing Director', image: '/Mr mazwi 2.jpeg', alt: 'Someleze Mazwi portrait' },
   { name: 'Abongile Ketsiwe', title: 'Business Relationship Director', image: '/abongile-ketsiwe.jpg', alt: 'Abongile Ketsiwe speaking at a conference podium' },
   { name: 'Siyabulela Matandela', title: 'Marketing Director', image: '/siyabulela-matandela.jpg', alt: 'Siyabulela Matandela in a burgundy suit' },
 ]
