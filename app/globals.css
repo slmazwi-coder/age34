@@ -963,7 +963,7 @@ h2 span, .hero h1 em { color: var(--gold); font-style: normal; }
 }
 
 .leader-card:nth-child(3) .leader-image img {
-  transform: scale(1.035);
+  transform: scale(1);
 }
 
 .leader-image::after {
@@ -990,7 +990,7 @@ h2 span, .hero h1 em { color: var(--gold); font-style: normal; }
 }
 
 .leader-card:nth-child(3):hover .leader-image img {
-  transform: scale(1.085);
+  transform: scale(1.04);
 }
 
 .leader-index {
